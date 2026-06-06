@@ -1,0 +1,76 @@
+import json
+
+ARCHIVO = "datos.json"
+
+def leer_json():
+    try:
+        with open(ARCHIVO, "r") as archivo:
+            return json.load(archivo)
+    except (FileNotFoundError, json.JSONDecodeError):
+        # Si el archivo no existe o está vacío, devuelve una lista limpia
+        return []
+
+def guardar_json(datos):
+    with open(ARCHIVO, "w") as archivo:
+        json.dump(datos, archivo, indent=4)
+
+def ver_notas():
+    datos = leer_json()
+
+    if not datos:
+        print("\n No hay notas guardadas.\n")
+        return
+
+    print("\n--- TUS NOTAS ---")
+    for nota in datos:
+        print(f"- {nota}")
+    print("-----------------\n")
+
+def agregar_nota():
+    datos = leer_json()
+    nota = input("Escribe tu nota: ")
+
+    datos.append(nota)
+    guardar_json(datos)
+
+    print("\nNota guardada con éxito.\n")
+
+def remover_nota():
+    datos = leer_json()
+    notas = input("Elije la nota a remover: ").lower()
+    encontrada = False
+
+    for nota in datos:
+        if nota.lower() == notas:
+            datos.remove(nota)
+            guardar_json(datos)
+            encontrada = True
+            print("\nNota borrada con éxito.\n")
+            break
+
+    if not encontrada:
+        print("\nNota no encontrada.\n")
+
+while True:
+    print("1. Ver notas")
+    print("2. Guardar notas")
+    print("3. Remover nota")
+    print("4. Salir")
+
+    try:
+        opcion = int(input("Elige una opción: "))
+
+        if opcion == 1:
+            ver_notas()
+        elif opcion == 2:
+            agregar_nota()
+        elif opcion == 3:
+            remover_nota()
+        elif opcion == 4:
+            print("¡Adiós!")
+            break
+        else:
+            print("\nPor favor, elige un número del 1 al 4.\n")
+
+    except ValueError:
+        print("\nColoque una opción válida (1-4).\n")
